@@ -1,719 +1,1238 @@
-<?php
-include "koneksi_data_spi2.php";
-error_reporting(0)
-?>
-<?php
-session_start();
-include('online/database.inc.php');
-if(!isset($_SESSION['UID'])){
-    header('location:index.php');
-    die();
-}
-$time=time();
-$res=mysqli_query($con,"select * from user");
-?>
-
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="description" content="" />
-        <meta name="author" content="" />
-        <title>Dashboard</title>
-        <link href="css/styles.css" rel="stylesheet" />
-        <link rel="icon" type="image/png" href="images/icons/favicon.ico"/>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link rel="stylesheet" href="fontawesome-6/css/all.min.css">
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-        <!-- jsPDF + autotable for PDF export -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-        <style>
-          :root{
-            --bg: #f4f6fa;
-            --card: #ffffff;
-            --muted: #6b7280;
-            --accent: #0d6efd;
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pelaporan Aktiviti Kesedaran Keselamatan Awam Bomba</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- PapaParse untuk mengendalikan CSV -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- html2pdf.js untuk penjanaan PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            govBlue: '#0A2540',
+            govGold: '#D4AF37',
+            bombaRed: '#CE1126',
+            bombaOrange: '#FF6F00'
           }
-          body.dark {
-            --bg: #0b1020;
-            --card: #0f1724;
-            --muted: #94a3b8;
-            --accent: #60a5fa;
-            background-color: var(--bg);
-            color: #e6eef8;
-          }
-          body { background-color: var(--bg); }
-          .card-modern { background: var(--card); border-radius: 12px; box-shadow: 0 10px 30px rgba(2,6,23,0.06); }
-          .muted { color: var(--muted); }
-          .table thead th { border-bottom: 0; }
-          .table tbody tr:hover { background: rgba(13,110,253,0.03); }
-          body.dark .table tbody tr:hover { background: rgba(96,165,250,0.06); }
-          .btn-ghost { background: transparent; border: 1px solid rgba(0,0,0,0.05); }
-          body.dark .btn-ghost { border-color: rgba(255,255,255,0.06); }
-          .small-muted { font-size: .85rem; color: var(--muted); }
-          @media (max-width: 720px) { .charts-grid { grid-template-columns: 1fr !important; } }
-        </style>
-        
-    </head>
-    <?php session_start(); ?>
-    <body class="sb-nav-fixed" href="../index.php">
-        <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-            <a class="navbar-brand" href="../dashboard_admin.php">BBP Simpang Pulai</a>
-            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
-            <!-- Navbar Search-->
-            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
-                <div class="input-group">
-                    <input class="form-control" type="text" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2" />
-                    <div class="input-group-append">
-                        <button class="btn btn-primary" type="button"><i class="fas fa-search"></i></button>
-                    </div>
-                </div>
-            </form>
-            <!-- Navbar-->
-            <ul class="navbar-nav ml-auto ml-md-0">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
-                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">Settings</a>
-                        <a class="dropdown-item" href="#">Activity Log</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="logout.php">Logout</a>
-                    </div>
-                </li>
-            </ul>
-        </nav>
-        <div id="layoutSidenav">
-            <div id="layoutSidenav_nav">
-                <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
-                    <div class="sb-sidenav-menu">
-                        <div class="nav">
-                            <div class="sb-sidenav-menu-heading">Utama</div>
-                            <a class="nav-link" href="dashboard_id1.php">
-                                <div class="sb-nav-link-icon"><i class="fas fa-home"></i></div>
-                                Menu Utama
-                            </a>
-                            </a>
-                            <a class="nav-link" href="spi.php">
-                                <div class="sb-nav-link-icon"><i class="fas fa-dumpster-fire"></i></i></i></div>
-                                Kebakaran
-                            </a>
-                            <a class="nav-link" href="spi2.php">
-                                <div class="sb-nav-link-icon"><i class="fas fa-swimmer"></i></i></i></div>
-                                Khidmat Khas
-                            </a>
-                            <a class="nav-link" href="spi2_emrs.php">
-                                <div class="sb-nav-link-icon"><i class="fa-solid fa-truck-medical"></i></i></i></div>
-                                Bantuan EMRS
-                            </a>
-                            <div class="sb-sidenav-menu-heading">Pautan</div>
-                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>
-                                Pangkalan Data
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="senarai_id1.php">Direktori Anggota Balai</a>
-                                    <a class="nav-link" href="kenderaan/kenderaan_id1.php">Direktori Kenderaan Balai</a>
-                                    <a class="nav-link" href="pegawai/pegawai_id1.php">Direktori Pegawai Kanan Negeri</a>
-                                    <a class="nav-link" href="balai/balai_id1.php">Direktori Balai Negeri</a>
-                                    <a class="nav-link" href="https://script.google.com/macros/s/AKfycbySKhEtIYG3eN0uhhAMBflJZd-yIj3sLRb1YfX2l7wEYiGff1nGuYchp0CmgfmbQ-qOhg/exec" target="_blank">Data Check list EMRS</a>
-                                    <a class="nav-link" href="">Chek list FRT</a>
-                                </nav>
-                            </div>
-                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#pagesCollapseError" aria-expanded="false" aria-controls="pagesCollapseError">
-                                <div class="sb-nav-link-icon"><i class="fas fa-link"></i></div>
-                                        Sistem
-                                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                                    </a>
-                                    <div class="collapse" id="pagesCollapseError" aria-labelledby="headingOne" data-parent="#sidenavAccordionPages">
-                                        <nav class="sb-sidenav-menu-nested nav">
-                                            <a class="nav-link" href="https://app.bomba.gov.my/" target="_blank">Sistem MyApps</a>
-                                            <a class="nav-link" href="https://spi.bomba.gov.my/" target="_blank">Sistem SPI</a>
-                                            <a class="nav-link" href="http://sppb.999.gov.my/epili/portal.php"
-                                            target="_blank">Sistem Pili Bomba</a>
-                                            <a class="nav-link" href="file.php"
-                                            target="_blank">Sistem Fail</a>
-                                            <a class="nav-link" href="https://docs.google.com/forms/d/e/1FAIpQLSexzGr-2iNIAU4mUqx38vqUGaeIVSw4BE2-SaFJ1NHbdh1KIw/viewform"
-                                            target="_blank">Laporan Anggota Bertugas</a>
-                                            <a class="nav-link" href="https://docs.google.com/forms/d/1wWGTbUxRzQjLatY2vUWvKzY9RyKT12ODC_vutMkiFz0/viewform?edit_requested=true"
-                                            target="_blank">Laporan Sanitasi Awam Covid-19</a>
-                                        </nav>
-                                    </div>
-                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages" aria-expanded="false" aria-controls="collapsePages">
-                                <div class="sb-nav-link-icon"><i class="fas fa-sitemap"></i></div>
-                                Halaman
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapsePages" aria-labelledby="headingTwo" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">
-                                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#pagesCollapseAuth" aria-expanded="false" aria-controls="pagesCollapseAuth">
-                                        Website
-                                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                                    </a>
-                                    <div class="collapse" id="pagesCollapseAuth" aria-labelledby="headingOne" data-parent="#sidenavAccordionPages">
-                                        <nav class="sb-sidenav-menu-nested nav">
-                                            <a class="nav-link" href="https://sites.google.com/view/bbpsimpangpulai" target="_blank">BBP Simpang Pulai</a>
-                                            <a class="nav-link" href="https://www.bomba.gov.my/" target="_blank">JBPM</a>
-                                            <a class="nav-link" href="https://hrmis2.eghrmis.gov.my/HRMISNET/Common/Main/Login.aspx" target="_blank">HRMIS 2.0</a>
-                                        </nav>
-                                    </div>
-                                    
-                                </nav>
-                            </div>
-                            <div class="sb-sidenav-menu-heading">Menu Tambahan</div>
-                            <a class="nav-link" href="pdf/pdf.php" target="_blank">
-                                <div class="sb-nav-link-icon"><i class="fas fa-fire-alt"></i></i></i></i></div>
-                                Dokumen (STB)
-                            </a>
-                        </div>
-                    </div>
-                    <div class="sb-sidenav-footer">
-                        <div class="small">Log Masuk Sebagai:</div>
-                        <h1 class="small"><?= $_SESSION['UID'] ?></h1>
-                    </div>
-                </nav>
-            </div>
-            <div id="layoutSidenav_content">
-                <main>
-                    <div class="container py-5">
-    <div class="d-flex items-center justify-between mb-4">
-      <div>
-        <h5 class="h4 mb-1">📋 Dashboard PKKA</h5>
-        <div class="small-muted">Pengurusan aktiviti kesedaran keselamatan awam</div>
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- HEADER LAMAN WEB KERAJAAN -->
+  <header class="bg-govBlue text-white border-b-4 border-govGold shadow-md">
+    <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Logo Bomba Utama -->
+        <img id="main-header-logo" src="https://img.ge/i/ZYAk730.png" alt="Logo" width="70" height="40">
+        <div>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide uppercase">Jabatan Bomba Dan Penyelamat Malaysia</h1>
+          <p class="text-xs md:text-sm text-amber-400 font-medium">Sistem Pengurusan Rekod Program Kesedaran Keselamatan Awam (PKKA)</p>
+        </div>
+      </div>
+      <div class="flex flex-col items-end gap-2 text-xs">
+        <div class="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+          <span id="sync-status-dot" class="w-2.5 h-2.5 bg-yellow-500 rounded-full animate-pulse"></span>
+          <span id="sync-status-text">Menyambung sistem...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8 flex-grow">
+    
+    <!-- DASHBOARD STATISTIK -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Jumlah Rekod Aktiviti</p>
+          <p class="text-3xl font-bold text-govBlue mt-1" id="stat-total-rekod">0</p>
+        </div>
+        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-xl">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+      </div>
+      
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Jumlah Keseluruhan Peserta</p>
+          <p class="text-3xl font-bold text-emerald-600 mt-1" id="stat-total-peserta">0</p>
+        </div>
+        <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 text-xl">
+          <i class="fa-solid fa-users"></i>
+        </div>
       </div>
 
-      <div class="d-flex gap-2">
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" id="darkToggle">
-          <label class="form-check-label small-muted" for="darkToggle">Dark Mode</label>
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Aktiviti Paling Kerap</p>
+          <p class="text-lg font-bold text-bombaRed mt-2 truncate max-w-[180px]" id="stat-top-aktiviti">-</p>
         </div>
-        <button id="exportXlsx" class="btn btn-success">📄 Export Excel (.xlsx)</button>
-        <button onclick="exportPDF()" class="btn btn-danger">📄 Eksport ke PDF</button>
+        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-bombaRed text-xl">
+          <i class="fa-solid fa-fire"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Lokasi Paling Kerap</p>
+          <p class="text-lg font-bold text-amber-600 mt-2 truncate max-w-[180px]" id="stat-top-lokasi">-</p>
+        </div>
+        <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 text-xl">
+          <i class="fa-solid fa-building"></i>
+        </div>
       </div>
     </div>
 
-    <!-- CARD: Form + Stats -->
-    <div class="card-modern p-4 mb-4">
-      <div class="row gy-3">
-        <div class="col-lg-8">
-          <form id="pkkaForm" class="row g-2">
-            <div class="col-sm-4">
-              <label class="form-label small-muted">Tarikh Aktiviti</label>
-              <input type="date" id="Tarikh_aktiviti" name="Tarikh_aktiviti" class="form-control" required>
-            </div>
-            <div class="col-sm-4">
-              <label class="form-label small-muted">Jenis Aktiviti</label>
-              <select id="Jenis_aktiviti" name="Jenis_aktiviti" class="form-select" required>
-                <option value="">PILIHAN</option>
-                <option value="Ceramah/Latihan/Lawatan ke Balai">Ceramah/Latihan/Lawatan ke Balai</option>
-                <option value="Latihan Pengusian Banggunan/Fire Drill/Mock Drill">Latihan Pengusian Banggunan/Fire Drill/Mock Drill</option>
-                <option value="Pameran Kebombaan/Pameran Digital">Pameran Kebombaan/Pameran Digital</option>
-              </select>
-            </div>
-            <div class="col-sm-4">
-              <label class="form-label small-muted">Pasukan Bertugas</label>
-              <select id="Pasukan_bertugas" name="Pasukan_bertugas" class="form-select" required>
-                <option value="">PILIHAN</option>
-                <option value="ALPHA">ALPHA</option>
-                <option value="BRAVO">BRAVO</option>
-                <option value="CHARLIE">CHARLIE</option>
-              </select>
-            </div>
+    <!-- PENGURUSAN DATA UTAMA -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Senarai Rekod Aktiviti Kesedaran Keselamatan Awam</h2>
+          <p class="text-sm text-slate-500">Mengambil data secara selamat dari Google Sheet dan memproses secara atas talian.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openAddModal()" class="bg-bombaRed hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-plus"></i> Tambah Rekod
+          </button>
+          <button onclick="openPdfModal()" class="bg-govBlue hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-file-pdf"></i> Jana PDF Laporan
+          </button>
+          <button onclick="syncData(true)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+            <i class="fa-solid fa-arrows-rotate"></i> Kemaskini Data
+          </button>
+        </div>
+      </div>
 
-            <div class="col-sm-6">
-              <label class="form-label small-muted">Nama Agensi / Sekolah</label>
-              <input type="text" id="Nama_agensi" name="Nama_agensi" class="form-control" required>
-            </div>
-            <div class="col-sm-3">
-              <label class="form-label small-muted">Bilangan Peserta</label>
-              <input type="number" id="Bil_peserta" name="Bil_peserta" class="form-control" min="0" required>
-            </div>
-            <div class="col-sm-3 d-flex align-items-end justify-content-end gap-2">
-              <button type="reset" class="btn btn-ghost px-3 py-2">Reset</button>
-              <button type="submit" class="btn btn-primary px-4 py-2">Hantar</button>
-            </div>
-          </form>
+      <!-- PENAPISAN CARIAN -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-150 mb-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">Carian Agensi</label>
+          <div class="relative">
+            <input type="text" id="filter-search" oninput="handleFilter()" placeholder="Taip nama agensi..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed focus:border-bombaRed outline-none transition-all">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+          </div>
         </div>
 
-        <div class="col-lg-4">
-          <label class="form-label small-muted">Carian</label>
-          <input id="searchBox" class="form-control mb-3" placeholder="Cari nama agensi, jenis aktiviti..." />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">Tapis Pasukan</label>
+          <select id="filter-pasukan" onchange="handleFilter()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="semua">Semua Pasukan</option>
+            <option value="Alpha">Alpha</option>
+            <option value="Bravo">Bravo</option>
+            <option value="Charlie">Charlie</option>
+          </select>
+        </div>
 
-          <div class="bg-light p-3 rounded">
-            <div class="d-flex justify-content-between"><div class="small-muted">Jumlah Aktiviti</div><div id="statTotalActivities" class="fw-bold">—</div></div>
-            <div class="d-flex justify-content-between"><div class="small-muted">Jumlah Peserta</div><div id="statTotalParticipants" class="fw-bold">—</div></div>
-            <div class="d-flex justify-content-between"><div class="small-muted">Agensi (unik)</div><div id="statUniqueAgencies" class="fw-bold">—</div></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">Tapis Lokasi</label>
+          <select id="filter-lokasi" onchange="handleFilter()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="semua">Semua Lokasi</option>
+            <option value="balai bomba">Balai Bomba</option>
+            <option value="sekolah">Sekolah</option>
+            <option value="tadika">Tadika</option>
+            <option value="hospital">Hospital</option>
+            <option value="hotel">Hotel</option>
+            <option value="sekolah memandu">Sekolah Memandu</option>
+            <option value="premis persendrian">Premis Persendirian</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">Tapis Jenis Aktiviti</label>
+          <select id="filter-aktiviti" onchange="handleFilter()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="semua">Semua Aktiviti</option>
+            <option value="lawatan ke balai">Lawatan ke Balai</option>
+            <option value="ceramah">Ceramah</option>
+            <option value="demo alat pemadam api">Demo Alat Pemadam Api</option>
+            <option value="latihan kebakaran">Latihan Kebakaran</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">Tapis Bulan</label>
+          <select id="filter-bulan" onchange="handleFilter()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="semua">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Mac</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Jun</option>
+            <option value="07">Julai</option>
+            <option value="08">Ogos</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Disember</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- JADUAL DATA -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-4 text-center w-16">Bil</th>
+              <th class="py-3 px-4">Tarikh Aktiviti</th>
+              <th class="py-3 px-4 text-center">Pasukan</th>
+              <th class="py-3 px-4">Nama Agensi / Kategori Lokasi</th>
+              <th class="py-3 px-4">Aktiviti Dijalankan</th>
+              <th class="py-3 px-4 text-center">Jumlah Peserta</th>
+              <th class="py-3 px-4 text-center w-36">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="data-table-body" class="divide-y divide-slate-200 text-sm">
+            <tr>
+              <td colspan="7" class="py-12 text-center text-slate-400 font-medium">
+                <i class="fa-solid fa-spinner animate-spin text-3xl mb-3 block"></i>
+                Memuatkan pangkalan data secara langsung...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-200">
+        <p class="text-xs text-slate-500" id="pagination-info">Menunjukkan 0 hingga 0 daripada 0 rekod</p>
+        <div class="flex gap-2" id="pagination-buttons"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL: DAFTAR / KEMASKINI REKOD -->
+  <div id="data-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-2xl overflow-hidden transform scale-95 transition-all duration-200" id="modal-content">
+      <div class="bg-govBlue text-white border-b-2 border-govGold p-6 flex justify-between items-center">
+        <h3 class="text-md font-bold uppercase tracking-wide" id="modal-title">Daftar Rekod Aktiviti Baru</h3>
+        <button onclick="toggleModal(false)" class="text-white hover:text-amber-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <form onsubmit="handleFormSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Tarikh Aktiviti</label>
+          <input type="date" id="form-tarikh" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Pasukan Bertugas</label>
+          <select id="form-pasukan" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="Alpha">Alpha</option>
+            <option value="Bravo">Bravo</option>
+            <option value="Charlie">Charlie</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Nama Agensi</label>
+          <input type="text" id="form-agensi" oninput="autoDetectLocation(this.value)" required placeholder="Contoh: SK Putrajaya Presint 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+          <p id="autodetect-badge" class="hidden mt-1 text-[11px] text-emerald-600 font-medium"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Kategori lokasi dikesan secara automatik!</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Kategori Lokasi</label>
+          <select id="form-lokasi" onchange="disableAutoDetectOnManual()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="balai bomba">Balai Bomba</option>
+            <option value="sekolah">Sekolah</option>
+            <option value="tadika">Tadika</option>
+            <option value="hospital">Hospital</option>
+            <option value="hotel">Hotel</option>
+            <option value="sekolah memandu">Sekolah Memandu</option>
+            <option value="premis persendrian">Premis Persendirian</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Aktiviti Yang Dijalankan</label>
+          <select id="form-aktiviti" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+            <option value="lawatan ke balai">Lawatan ke Balai</option>
+            <option value="ceramah">Ceramah</option>
+            <option value="demo alat pemadam api">Demo Alat Pemadam Api</option>
+            <option value="latihan kebakaran">Latihan Kebakaran</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Jumlah Peserta</label>
+          <input type="number" id="form-peserta" min="0" required placeholder="Contoh: 120" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="toggleModal(false)" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 text-sm font-medium hover:bg-slate-50 transition-all">Batal</button>
+          <button type="submit" id="modal-submit-btn" class="px-4 py-2 bg-bombaRed hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-all shadow-md">Simpan Rekod</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TETAPAN & PRALIHAT LAPORAN PDF -->
+  <div id="pdf-modal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-5xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col h-[90vh]">
+      
+      <div class="bg-govBlue text-white border-b-2 border-govGold p-6 flex justify-between items-center">
+        <div>
+          <h3 class="text-md font-bold uppercase tracking-wide">Tetapan & Pralihat Laporan Bulanan (PDF)</h3>
+          <p class="text-xs text-amber-300 mt-1">Sila pastikan maklumat di bawah tepat sebelum menukar format PDF.</p>
+        </div>
+        <button onclick="togglePdfModal(false)" class="text-white hover:text-amber-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="flex-grow flex flex-col md:flex-row overflow-hidden">
+        <!-- Panel Tetapan -->
+        <div class="w-full md:w-1/3 p-6 bg-slate-50 border-r border-slate-200 space-y-4 overflow-y-auto">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-2">Konfigurasi Laporan</h4>
+          
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Bulan</label>
+            <select id="pdf-select-month" onchange="updatePdfPreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Mac</option>
+              <option value="04" selected>April</option>
+              <option value="05">Mei</option>
+              <option value="06">Jun</option>
+              <option value="07">Julai</option>
+              <option value="08">Ogos</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Disember</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Tahun</label>
+            <select id="pdf-select-year" onchange="updatePdfPreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Nama Penyedia Laporan</label>
+            <input type="text" id="pdf-input-prepared" oninput="updatePdfPreview()" value="PB Mohamad Azwan bin Roslan" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wider">Nama Pengesah Laporan</label>
+            <input type="text" id="pdf-input-approved" oninput="updatePdfPreview()" value="PKPgB Norazlina Binti Robak'aee" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-bombaRed outline-none transition-all">
+          </div>
+
+          <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700 leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i>
+            <strong>Nota Had Laman:</strong> Jika rekod melepasi had satu muka surat, sistem akan mengehadkan paparan ke 14 rekod teratas dan meringkaskan bakinya secara automatik demi memastikan format rasmi <strong>tepat 1 halaman A4 sahaja</strong> terpelihara.
+          </div>
+        </div>
+
+        <!-- Panel Pralihat Laporan A4 -->
+        <div class="flex-grow p-6 bg-neutral-600 overflow-y-auto flex justify-center items-start no-scrollbar relative">
+          <div id="pdf-preview-box" class="bg-white p-12 shadow-2xl origin-top transition-transform duration-300 relative text-black" style="width: 210mm; height: 297mm; box-sizing: border-box; font-family: 'Times New Roman', Times, serif;">
+            
+            <div class="flex items-center justify-between border-b-4 border-double border-black pb-4 mb-4">
+              <!-- Logo Bomba pada PDF (id ditambah untuk cegah ralat) -->
+              <img id="pdf-logo" src="https://img.ge/i/ZYAk730.png" alt="Logo" width="70" height="40">
+              <div class="text-center flex-grow px-6">
+                <h1 class="text-lg font-bold uppercase tracking-wider">Balai Bomba dan Penyelamat Simpang Pulai</h1>
+                <h2 class="text-sm font-semibold uppercase">Mukim Kampung Kepayang,31300 Simpang Pulai</h2>
+                <p class="text-[10px] italic mt-0.5">"Sedia Menyelamat, Cepat Dan Mesra"</p>
+                <p class="text-[9px] text-gray-700">Emel: bbp_spgpulai@bomba.gov.my | No. Telefon: 05-357 1123</p>
+              </div>
+              <div class="w-16 h-16"></div>
+            </div>
+
+            <div class="flex justify-between text-xs mb-4">
+              <div>Ruj. Kami: <span class="font-bold" id="pdf-text-ruj">-</span></div>
+              <div>Tarikh: <span class="font-bold" id="pdf-text-tarikh-dijana">-</span></div>
+            </div>
+
+            <div class="text-center mb-6">
+              <h3 class="text-md font-bold uppercase">Laporan Aktiviti Kesedaran Keselamatan Awam (PKKA)</h3>
+              <p class="text-sm font-bold mt-1 uppercase">BAGI BULAN: <span id="pdf-text-bulan-laporan">-</span></p>
+            </div>
+
+            <p class="text-xs mb-4 leading-relaxed text-justify">
+              Berikut dikemukakan rekod pelaksanaan program kesedaran keselamatan awam yang meliputi sesi lawatan ke balai, ceramah keselamatan, demonstrasi penggunaan alat pemadam api dan latihan pengungsian bangunan (Fire Drill) yang telah dilaksanakan:
+            </p>
+
+            <table class="w-full text-xs border-collapse border border-black mb-6">
+              <thead>
+                <tr class="bg-gray-100 text-center font-bold">
+                  <th class="border border-black p-2 w-[6%]">Bil</th>
+                  <th class="border border-black p-2 w-[15%]">Tarikh</th>
+                  <th class="border border-black p-2 w-[12%]">Pasukan</th>
+                  <th class="border border-black p-2 text-left w-[36%]">Nama Agensi / Premis</th>
+                  <th class="border border-black p-2 text-left w-[21%]">Aktiviti Dijalankan</th>
+                  <th class="border border-black p-2 w-[10%]">Peserta</th>
+                </tr>
+              </thead>
+              <tbody id="pdf-table-body" class="divide-y divide-black">
+                <!-- Dijana Dinamik -->
+              </tbody>
+            </table>
+
+            <div class="border border-black p-3 bg-gray-50 text-xs mb-8">
+              <div class="grid grid-cols-2 gap-4">
+                <div><strong>Jumlah Keseluruhan Aktiviti:</strong> <span id="pdf-text-total-aktiviti">0</span> sesi</div>
+                <div><strong>Jumlah Keseluruhan Peserta Terlibat:</strong> <span id="pdf-text-total-peserta">0</span> orang</div>
+              </div>
+            </div>
+
+            <div class="absolute bottom-12 left-12 right-12 flex justify-between text-xs">
+              <div class="w-[45%]">
+                <p class="mb-14">Disediakan oleh:</p>
+                <p class="" id="pdf-text-prepared">-</p>
+                <p class="text-[11px] text-gray-600">Pegawai Bomba</p>
+                <p class="text-[11px] text-gray-600">Balai Bomba Dan Penyelamat Simpang Pulai</p>
+              </div>
+              <div class="w-[45%] flex flex-col items-end text-left">
+                <div class="w-full">
+                  <p class="mb-14">Disahkan oleh:</p>
+                  <p class="" id="pdf-text-approved">-</p>
+                  <p class="text-[11px] text-gray-600">Ketua Balai</p>
+                  <p class="text-[11px] text-gray-600">Balai Bomba dan Penyelamat Simpang Pulai</p>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Table -->
-    <div class="card-modern p-3 mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="mb-0">Senarai Rekod</h6>
-      </div>
-      <div class="table-responsive">
-        <table class="table table-striped align-middle" id="dataTable">
-          <thead class="table-dark"><tr id="tableHead"></tr></thead>
-          <tbody id="tableBody"><tr><td colspan="7" class="text-center py-4">Memuatkan data...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Charts -->
-    <div class="card-modern p-3 mb-4">
-      <h6 class="mb-3">Statistik Visual</h6>
-      <div class="grid charts-grid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
-        <div class="p-3 bg-white/60 rounded"><canvas id="chartAktiviti"></canvas></div>
-        <div class="p-3 bg-white/60 rounded"><canvas id="chartPasukan"></canvas></div>
-        <div class="p-3 bg-white/60 rounded"><canvas id="chartBulanan"></canvas></div>
+      <div class="bg-slate-50 border-t border-slate-200 p-6 flex justify-between items-center">
+        <span class="text-xs text-slate-500 font-medium">Saiz Laporan: ISO A4 Portrait (1 Halaman Sahaja)</span>
+        <div class="flex gap-2">
+          <button onclick="togglePdfModal(false)" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 text-sm font-medium hover:bg-slate-100 transition-all">Batal</button>
+          <button onclick="downloadPDF()" class="px-5 py-2 bg-[#CE1126] hover:bg-red-700 text-white rounded-lg text-sm font-bold flex items-center gap-2 transition-all shadow-md">
+            <i class="fa-solid fa-cloud-arrow-down"></i> MUAT TURUN LAPORAN PDF (A4)
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Success Modal (Bootstrap) -->
-  <div class="modal fade" id="successModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-    <div class="modal-body text-center p-4">
-      <h5 class="text-success mb-2">✅ Berjaya</h5>
-      <p id="successText">Rekod berjaya disimpan.</p>
-      <button class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 ease-out flex items-center p-4 mb-4 w-full max-w-sm bg-white rounded-xl shadow-xl border border-slate-200" role="alert">
+    <div id="toast-icon-wrapper" class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg">
+      <i id="toast-icon" class="fa-solid"></i>
     </div>
-  </div></div></div>
+    <div class="ml-3">
+      <h5 class="text-xs font-bold text-slate-900" id="toast-title">Sistem</h5>
+      <p class="text-xs text-slate-500 mt-0.5" id="toast-message">-</p>
+    </div>
+  </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <footer class="bg-govBlue text-slate-400 text-xs py-6 border-t border-slate-800 mt-auto">
+    <div class="container mx-auto px-4 text-center">
+      <p>© 2026 Jabatan Bomba Dan Penyelamat Malaysia. Laman Portal Rekod & Pelaporan.</p>
+    </div>
+  </footer>
 
-<script>
-/* ==========================
-   CONFIG: ganti URL Apps Script jika perlu
-   ========================== */
-const scriptURL = "https://script.google.com/macros/s/AKfycbyaMFW5Io13MpMhvGOAVP3xSv9DOoUHGTrEIvI11z4gO8-b40smaQiWGkYvasRtCddy/exec";
+  <script>
+    // Logo rasmi untuk render kanvas PDF selamat CORS
+    const LOGO_BOMBA_URL = 'https://img.ge/i/ZYAk730.png';
 
-/* ===== Helpers ===== */
-function formatDateDisplay(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  if (isNaN(d)) return dateStr;
-  const dd = String(d.getDate()).padStart(2,'0');
-  const mm = String(d.getMonth()+1).padStart(2,'0');
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
-function toIsoForInput(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  if (isNaN(d)) return dateStr;
-  const mm = String(d.getMonth()+1).padStart(2,'0');
-  const dd = String(d.getDate()).padStart(2,'0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
+    // URL API Google Apps Script
+    const googleScriptUrl = "https://script.google.com/macros/s/AKfycbztftkiUoCBepbjNgpP9PqZ_yQnRo1Iup-8wv7TqeziikTwORRYPc9XIdazI-Tc-pCANA/exec";
+    
+    // Pautan CSV Google Sheet Terbuka (Sebagai pilihan sandaran bacaan)
+    const googleCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTDLAU9Kd_9gYxxuU8z5ixiu90qKf4k-hK7ZmP0DvR5tiflfBh_sfgQl8-Wvjvu_PfH7vRiQBWUkXPp/pub?output=csv";
 
-/* ===== State & DOM refs ===== */
-let allData = [];        // raw from sheet
-let displayedData = [];  // after filter
-let editingRow = null;   // sheet row number when editing
-let chartAktiviti, chartPasukan, chartBulanan;
+    let isConnectedToApi = Boolean(googleScriptUrl && googleScriptUrl.trim() !== "");
 
-const form = document.getElementById('pkkaForm');
-const searchBox = document.getElementById('searchBox');
-const tableHead = document.getElementById('tableHead');
-const tableBody = document.getElementById('tableBody');
-const statTotalActivities = document.getElementById('statTotalActivities');
-const statTotalParticipants = document.getElementById('statTotalParticipants');
-const statUniqueAgencies = document.getElementById('statUniqueAgencies');
-const successModalEl = document.getElementById('successModal');
-const successText = document.getElementById('successText');
-const darkToggle = document.getElementById('darkToggle');
-const exportXlsxBtn = document.getElementById('exportXlsx');
-const exportPdfBtn = document.getElementById('exportPdf');
+    let appState = {
+      activities: [],
+      filters: { search: '', pasukan: 'semua', lokasi: 'semua', aktiviti: 'semua', bulan: 'semua' },
+      pagination: { currentPage: 1, itemsPerPage: 10 },
+      editingId: null,
+      modalMode: 'add'
+    };
 
-/* ===== Load Data ===== */
-async function loadData(){
-  try {
-    const res = await fetch(scriptURL);
-    if (!res.ok) throw new Error('HTTP error ' + res.status);
-    const d = await res.json();
-    allData = Array.isArray(d) ? d : [];
+    let isAutoDetecting = true;
 
-    // ===== SUSUN IKUT TARIKH TERAWAL =====
-    allData.sort((a, b) => {
-      const da = new Date(a.Tarikh_aktiviti);
-      const db = new Date(b.Tarikh_aktiviti);
-      if (isNaN(da)) return 1;
-      if (isNaN(db)) return -1;
-      return da - db; // tarikh kecil (awal) dulu
-    });
+    const monthsMalay = [
+      { val: '01', name: 'Januari' }, { val: '02', name: 'Februari' }, { val: '03', name: 'Mac' },
+      { val: '04', name: 'April' }, { val: '05', name: 'Mei' }, { val: '06', name: 'Jun' },
+      { val: '07', name: 'Julai' }, { val: '08', name: 'Ogos' }, { val: '09', name: 'September' },
+      { val: '10', name: 'Oktober' }, { val: '11', name: 'November' }, { val: '12', name: 'Disember' }
+    ];
 
-    applyFilterAndRender();
-  } catch (err) {
-    console.error('Ralat load:', err);
-    tableHead.innerHTML = '';
-    tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">
-      Ralat memuatkan data. Sila semak Web App URL & akses.
-    </td></tr>`;
-  }
-}
+    const validPasukanList = ['Alpha', 'Bravo', 'Charlie'];
+    const validLokasiList = ['balai bomba', 'sekolah', 'tadika', 'hospital', 'hotel', 'sekolah memandu', 'premis persendrian'];
 
+    // TERUS DIJALANKAN APABILA LAMAN DIMUATKAN (ONLOAD)
+    window.addEventListener('DOMContentLoaded', () => {
+      // Penetapan elemen PDF & Tarikh secara selamat tanpa menyekat skrip
+      const pdfLogo = document.getElementById('pdf-logo');
+      if (pdfLogo) pdfLogo.src = LOGO_BOMBA_URL;
 
-/* ===== Render Table ===== */
-function renderTable(data) {
-  if (!Array.isArray(data) || data.length === 0) {
-    tableHead.innerHTML = '';
-    tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4">Tiada data.</td></tr>`;
-    updateStats([]);
-    return;
-  }
-
-  const keys = Object.keys(data[0]).filter(k => k !== '_row');
-  tableHead.innerHTML = keys.map(k => `<th>${k.replace(/_/g,' ')}</th>`).join('') + '<th>Tindakan</th>';
-
-  tableBody.innerHTML = data.map(r => {
-    const rowNum = r._row || '';
-    const cells = keys.map(k => {
-      let v = r[k] ?? '';
-      if (k === 'Tarikh_aktiviti' || k === 'Tarikh_daftar') v = formatDateDisplay(v);
-      return `<td>${v}</td>`;
-    }).join('');
-    return `<tr data-row="${rowNum}">${cells}<td>
-      <button class="btn btn-sm btn-warning editBtn">Edit</button>
-      <button class="btn btn-sm btn-danger deleteBtn">Padam</button>
-    </td></tr>`;
-  }).join('');
-
-  updateStats(data);
-}
-
-/* ===== Stats & Charts ===== */
-function updateStats(data) {
-  if (!Array.isArray(data)) data = [];
-  statTotalActivities.innerText = data.length;
-  statTotalParticipants.innerText = data.reduce((s,r) => s + (Number(r.Bil_peserta) || 0), 0);
-  statUniqueAgencies.innerText = new Set(data.map(r => (r.Nama_agensi||'').toString().trim())).size;
-  updateCharts(data);
-}
-
-function updateCharts(data) {
-  // safety
-  if (!Array.isArray(data)) data = [];
-
-  // aggregate maps
-  const jenisMap = {}, pasukanMap = {}, monthlyMap = {};
-  data.forEach(r => {
-    if (!r) return;
-    const j = r.Jenis_aktiviti || 'Lain-lain';
-    const p = r.Pasukan_bertugas || 'Tidak Ditetapkan';
-    // Tarikh_aktiviti might be ISO string, number, or empty
-    const d = r.Tarikh_aktiviti ? new Date(r.Tarikh_aktiviti) : null;
-
-    jenisMap[j] = (jenisMap[j] || 0) + 1;
-    pasukanMap[p] = (pasukanMap[p] || 0) + (Number(r.Bil_peserta) || 0);
-
-    if (d && !isNaN(d)) {
-      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-      monthlyMap[key] = (monthlyMap[key] || 0) + 1;
-    }
-  });
-
-  const jenisLabels = Object.keys(jenisMap);
-  const jenisCounts = Object.values(jenisMap);
-  const pasukanLabels = Object.keys(pasukanMap);
-  const pasukanCounts = Object.values(pasukanMap);
-
-  const monthKeys = Object.keys(monthlyMap).sort();
-  const bulanLabels = monthKeys.map(k => { const [y,m]=k.split('-'); return new Date(y,m-1,1).toLocaleString('ms-MY',{month:'short', year:'numeric'}); });
-  const bulanCounts = monthKeys.map(k => monthlyMap[k]);
-
-  // destroy old charts
-  if (chartAktiviti) chartAktiviti.destroy();
-  if (chartPasukan) chartPasukan.destroy();
-  if (chartBulanan) chartBulanan.destroy();
-
-  // Chart: Aktiviti (bar)
-  const ctxA = document.getElementById('chartAktiviti').getContext('2d');
-  chartAktiviti = new Chart(ctxA, {
-    type: 'bar',
-    data: {
-      labels: jenisLabels,
-      datasets: [{ label: 'Bilangan Aktiviti', data: jenisCounts, backgroundColor: '#0d6efd' }]
-    },
-    options: { responsive: true, scales: { y: { beginAtZero: true } } }
-  });
-
-  // Chart: Pasukan (pie by peserta)
-  const ctxP = document.getElementById('chartPasukan').getContext('2d');
-  chartPasukan = new Chart(ctxP, {
-    type: 'pie',
-    data: { labels: pasukanLabels, datasets: [{ data: pasukanCounts, backgroundColor: ['#198754','#0d6efd','#ffc107','#dc3545','#6f42c1'] }] },
-    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-  });
-
-  // Chart: Bulanan (line)
-  const ctxB = document.getElementById('chartBulanan').getContext('2d');
-  chartBulanan = new Chart(ctxB, {
-    type: 'line',
-    data: { labels: bulanLabels, datasets: [{ label: 'Aktiviti Bulanan', data: bulanCounts, borderColor: '#dc3545', backgroundColor: 'rgba(220,53,69,0.12)', fill: true }] },
-    options: { responsive: true, scales: { y: { beginAtZero: true } } }
-  });
-}
-
-/* ===== Filter ===== */
-function applyFilterAndRender() {
-  const q = (searchBox.value || '').trim().toLowerCase();
-  displayedData = q ? allData.filter(r => Object.keys(r).some(k => k !== '_row' && String(r[k]||'').toLowerCase().includes(q))) : allData.slice();
-  renderTable(displayedData);
-}
-
-/* ===== Form submit (Create / Update) ===== */
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const fd = new FormData(form);
-  const params = new URLSearchParams();
-  for (const [k, v] of fd.entries()) params.append(k, v);
-
-  if (editingRow) {
-    params.append('_method', 'PUT');
-    params.append('_row', editingRow);
-  }
-
-  try {
-    const res = await fetch(scriptURL, { method: 'POST', body: params });
-    const resp = await res.json();
-    successText.innerText = resp.result === 'updated' ? 'Rekod dikemaskini.' : 'Rekod ditambah.';
-    new bootstrap.Modal(successModalEl).show();
-  } catch (err) {
-    alert('Ralat submit: ' + err.message);
-  }
-});
-
-/* ===== Edit / Delete delegation ===== */
-document.addEventListener('click', (e) => {
-  const t = e.target;
-  if (t.classList.contains('editBtn')) {
-    const tr = t.closest('tr');
-    const rowNum = tr.getAttribute('data-row');
-    if (!rowNum) return alert('Row tidak dikenalpasti.');
-    const rowObj = allData.find(x => String(x._row) === String(rowNum));
-    if (!rowObj) return alert('Data baris tidak ditemui. Sila refresh.');
-
-    document.getElementById('Tarikh_aktiviti').value = toIsoForInput(rowObj.Tarikh_aktiviti) || '';
-    document.getElementById('Jenis_aktiviti').value = rowObj.Jenis_aktiviti || '';
-    document.getElementById('Nama_agensi').value = rowObj.Nama_agensi || '';
-    document.getElementById('Bil_peserta').value = rowObj.Bil_peserta || '';
-    document.getElementById('Pasukan_bertugas').value = rowObj.Pasukan_bertugas || '';
-    editingRow = rowNum;
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  if (t.classList.contains('deleteBtn')) {
-    const tr = t.closest('tr');
-    const rowNum = tr.getAttribute('data-row');
-    const nama = tr.querySelectorAll('td')[3]?.innerText || '';
-    if (!rowNum) return alert('Row tidak dikenalpasti.');
-    if (!confirm(`Padam rekod untuk "${nama}"? Tindakan ini tidak boleh dibatalkan.`)) return;
-
-    const params = new URLSearchParams(); params.append('_method','DELETE'); params.append('_row', rowNum);
-    fetch(scriptURL, { method: 'POST', body: params })
-      .then(r => r.json())
-      .then(res => {
-        if (res.result === 'deleted') loadData(); else alert('Gagal padam: ' + JSON.stringify(res));
-      })
-      .catch(err => alert('Ralat padam: ' + err.message));
-  }
-});
-
-/* ===== Export XLSX (SheetJS) - exports table data only ===== */
-function exportToXlsx(filename = 'pkka_export.xlsx') {
-  const data = displayedData.length ? displayedData : allData;
-  if (!data.length) return alert('Tiada data untuk dieksport.');
-
-  const keys = Object.keys(data[0]).filter(k => k !== '_row');
-  const wsData = [keys.map(k => k.replace(/_/g,' '))];
-  data.forEach(r => {
-    wsData.push(keys.map(k => (k === 'Tarikh_aktiviti' || k === 'Tarikh_daftar') ? formatDateDisplay(r[k]) : (r[k] ?? '')));
-  });
-
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.aoa_to_sheet(wsData);
-  XLSX.utils.book_append_sheet(wb, ws, 'PKKA');
-  XLSX.writeFile(wb, filename);
-}
-exportXlsxBtn.addEventListener('click', () => exportToXlsx());
-
-// ========== Fungsi Eksport PDF (dengan nama balai di header) ==========
-async function exportPDF() {
-  if (!allData || allData.length === 0) {
-    alert('Tiada data untuk dieksport.');
-    return;
-  }
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF('p', 'pt', 'a4');
-
-  // ========== HEADER ==========
-  const logoURL = 'https://upload.wikimedia.org/wikipedia/commons/1/1b/LOGO_BOMBA.png';
-  const namaBalai = 'Balai Bomba dan Penyelamat Simpang Pulai'; // <--- UBAH di sini jika perlu
-
-  try {
-    const img = new Image();
-    img.src = logoURL;
-    await new Promise((resolve, reject) => {
-      img.onload = () => {
-        doc.addImage(img, 'PNG', 40, 30, 60, 60);
-        resolve();
-      };
-      img.onerror = reject;
-    });
-  } catch (err) {
-    console.warn('Logo tidak dimuatkan:', err);
-  }
-
-  // Nama Balai
-  doc.setFontSize(16);
-  doc.setFont('helvetica', 'bold');
-  doc.text(namaBalai, 120, 45);
-
-  // Tajuk laporan
-  doc.setFontSize(13);
-  doc.setFont('helvetica', 'bold');
-  doc.text('Aktiviti Program Kesedaran Keselamatan Awam (PKKA)', 120, 65);
-
-  // Tarikh cetakan
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  const tarikhCetak = new Date().toLocaleDateString('ms-MY', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric'
-  });
-  doc.text('Tarikh Cetakan: ' + tarikhCetak, 120, 80);
-
-  // Peta nama kolum -> label paparan
-  const headerMapping = {
-    'Tarikh_aktiviti': 'Tarikh Aktiviti',
-    'Jenis_aktiviti': 'Jenis Aktiviti',
-    'Nama_agensi': 'Nama Agensi / Sekolah',
-    'Bil_peserta': 'Bil. Peserta',
-    'Pasukan_bertugas': 'Pasukan Bertugas',
-    'Tarikh_daftar': 'Tarikh Daftar'
-  };
-
-  const headers = Object.keys(allData[0]).filter(k => k !== '_row');
-  const displayHeaders = headers.map(h => headerMapping[h] || h.replace(/_/g, ' '));
-
-  // Format isi jadual
-  const body = allData.map(obj =>
-    headers.map(h => {
-      let val = obj[h] || '';
-      if (h.toLowerCase().includes('tarikh')) {
-        const d = new Date(val);
-        if (!isNaN(d)) {
-          const dd = String(d.getDate()).padStart(2, '0');
-          const mm = String(d.getMonth() + 1).padStart(2, '0');
-          const yyyy = d.getFullYear();
-          val = `${dd}/${mm}/${yyyy}`;
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yyyy = today.getFullYear();
+      const tarikhDijanaEl = document.getElementById('pdf-text-tarikh-dijana');
+      if (tarikhDijanaEl) tarikhDijanaEl.innerText = `${dd}.${mm}.${yyyy}`;
+      
+      // Muat data lokal terlebih dahulu untuk paparan segera (supaya tiada skrin kosong)
+      const localData = localStorage.getItem('bomba_activities_v2');
+      if (localData) {
+        try {
+          appState.activities = JSON.parse(localData);
+          renderAll();
+        } catch (e) {
+          console.error("Gagal muat simpanan lokal", e);
         }
       }
-      return val;
-    })
-  );
+      
+      // Terus kemaskini data secara langsung daripada Google Sheet secara automatik
+      syncData(false);
 
-  // Jana jadual PDF
-  doc.autoTable({
-    startY: 110,
-    head: [displayHeaders],
-    body: body,
-    theme: 'grid',
-    headStyles: {
-      fillColor: [22, 82, 135],
-      textColor: 255,
-      fontStyle: 'bold',
-      halign: 'center'
-    },
-    styles: { fontSize: 9, cellPadding: 4, valign: 'middle' },
-    alternateRowStyles: { fillColor: [245, 245, 245] },
-    margin: { left: 40, right: 40 }
-  });
+      // Kemaskini data di latar belakang secara automatik setiap 2 minit
+      setInterval(() => {
+        syncData(false);
+      }, 120000);
+    });
 
-  // Footer dengan nombor muka surat
-  const pageCount = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(9);
-    doc.text(`Muka surat ${i} daripada ${pageCount}`, 500, 820, { align: 'right' });
-  }
+    async function syncData(manualTrigger = false) {
+      if (isConnectedToApi) {
+        await loadFromAppsScript(manualTrigger);
+      } else {
+        await loadFromCsv(manualTrigger);
+      }
+    }
 
-  // Simpan fail PDF
-  const tarikhFail = new Date().toLocaleDateString('ms-MY').replace(/\//g, '-');
-  doc.save(`Laporan_PKKA_${tarikhFail}.pdf`);
-}
+    async function loadFromAppsScript(manualTrigger = false) {
+      updateSyncStatus(false, 'Mendapatkan data terkini...');
+      try {
+        // Parameter anti-cache ditambah bagi memastikan data sentiasa dikemas kini
+        const antiCacheUrl = googleScriptUrl + (googleScriptUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        const response = await fetch(antiCacheUrl, { 
+          method: 'GET',
+          cache: 'no-store'
+        });
+        
+        if (!response.ok) throw new Error("Gagal hubung API.");
+        const result = await response.json();
+        
+        const dataRows = Array.isArray(result) ? result : (result && result.data && Array.isArray(result.data) ? result.data : null);
 
+        if (dataRows && dataRows.length > 0) {
+          processAndLoadData(dataRows);
+          updateSyncStatus(true, 'Status (Online)');
+          if (manualTrigger) showNotification('Berjaya', 'Data dikemaskini terus daripada Google Sheets.', 'success');
+        } else {
+          // Jika array kosong daripada API, cuba baca fail CSV
+          await loadFromCsv(manualTrigger);
+        }
+      } catch (err) {
+        console.warn("API Apps Script perlahan/gagal, beralih ke mod sambungan terus CSV:", err);
+        await loadFromCsv(manualTrigger);
+      }
+    }
 
+    async function loadFromCsv(manualTrigger = false) {
+      updateSyncStatus(false, 'Mengambil data langsung (CSV)...');
+      try {
+        // Query timestamp bagi mengelakkan caching oleh pelayar
+        const nocacheCsvUrl = googleCsvUrl + (googleCsvUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        const response = await fetch(nocacheCsvUrl, { cache: 'no-store' });
+        if (!response.ok) throw new Error("Gagal muat CSV.");
+        const csvText = await response.text();
+        
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          complete: function(results) {
+            if (results.data && results.data.length > 0) {
+              processAndLoadData(results.data);
+              updateSyncStatus(true, 'Data Terkini (CSV Google Sheets)');
+              if (manualTrigger) showNotification('Berjaya', 'Data dikemaskini menerusi CSV Google Sheets.', 'success');
+            } else {
+              updateSyncStatus(true, 'Sistem Aktif (Tiada Rekod Baharu)');
+            }
+          }
+        });
+      } catch (err) {
+        console.warn("Gagal menyambung CSV:", err);
+        updateSyncStatus(true, 'Simpanan Lokal Aktif');
+      }
+    }
 
-/* ===== Search debounce ===== */
-let searchTimer = null;
-searchBox.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => applyFilterAndRender(), 200);
-});
+    // PEMPROSESAN & VALIDASI DATA KETAT
+    function processAndLoadData(rawArray) {
+      appState.activities = rawArray
+        .filter(row => {
+          // Pastikan baris mempunyai sekurang-kurangnya nama agensi atau tarikh yang sah
+          const agensi = (row['Nama Agensi'] || row['agensi'] || row[2] || '').trim();
+          const tarikh = (row['Tarikh Aktiviti'] || row['tarikh'] || row[1] || '').trim();
+          return agensi !== '' || tarikh !== '';
+        })
+        .map((row, index) => {
+          const agensi = (row['Nama Agensi'] || row['agensi'] || row[2] || '').trim();
+          const rawAktiviti = (row['Aktivi yang dijalankan'] || row['Aktiviti yang dijalankan'] || row['aktiviti'] || row[4] || '').trim();
+          const tarikhRaw = row['Tarikh Aktiviti'] || row['tarikh'] || row[1] || '';
+          
+          let pasukanRaw = (row['Pasukan'] || row['pasukan'] || '').trim();
+          let pasukanFound = validPasukanList.find(p => p.toLowerCase() === pasukanRaw.toLowerCase());
+          let pasukan = pasukanFound ? pasukanFound : 'Alpha';
 
-/* ===== Modal hidden => reset form + reload ===== */
-const bsModalEl = document.getElementById('successModal');
-bsModalEl.addEventListener('hidden.bs.modal', () => {
-  form.reset(); editingRow = null; loadData();
-});
+          let lokasiRaw = (row['Kategori Lokasi'] || row['lokasi'] || '').trim().toLowerCase();
+          let lokasi = validLokasiList.includes(lokasiRaw) ? lokasiRaw : detectLocationType(agensi);
 
-/* ===== Dark mode persist ===== */
-function initDarkMode() {
-  const saved = localStorage.getItem('pkka_dark') === '1';
-  if (saved) document.body.classList.add('dark');
-  darkToggle.checked = saved;
-  darkToggle.addEventListener('change', (e) => {
-    const on = e.target.checked;
-    if (on) document.body.classList.add('dark'); else document.body.classList.remove('dark');
-    localStorage.setItem('pkka_dark', on ? '1' : '0');
-    // refresh charts for contrast
-    updateCharts(displayedData.length ? displayedData : allData);
-  });
-}
+          const tarikh = parseIncomingDate(tarikhRaw);
+          const peserta = parseInt(row['Jumlah Peserta'] || row['peserta'] || row[5] || 0) || 0;
 
-/* ===== Init ===== */
-initDarkMode();
-loadData();
-</script>
-                </main>
-                <footer class="py-4 bg-light mt-auto">
-                    <div class="container-fluid">
-                        <div class="d-flex align-items-center justify-content-between small">
-                            <div class="text-muted">Copyright &copy; bbpsimpangpulai@2020</div>
-                            <div>
-                                <a href="#">Privacy Policy</a>
-                                &middot;
-                                <a href="#">Terms &amp; Conditions</a>
-                            </div>
-                        </div>
-                    </div>
-                </footer>
-            </div>
-        </div>
-        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-        <script src="js/scripts.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
-        <script src="assets/demo/chart-area-demo.js"></script>
-        <script src="assets/demo/chart-bar-demo.js"></script>
-        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
-        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
-        <script src="assets/demo/datatables-demo.js"></script>
-        <?php if(@$_SESSION['berjaya']){ ?>
-        <script>
-            swal("Daftar!", "<?php echo $_SESSION['berjaya']; ?>", "success");
-        </script>
-        <?php unset($_SESSION['berjaya']); } ?>
-    </body>
+          let finalAktiviti = 'ceramah';
+          const lowerAct = rawAktiviti.toLowerCase();
+          if (lowerAct.includes('lawatan')) finalAktiviti = 'lawatan ke balai';
+          else if (lowerAct.includes('ceramah') || lowerAct.includes('taklimat')) finalAktiviti = 'ceramah';
+          else if (lowerAct.includes('demo') || lowerAct.includes('pemadam') || lowerAct.includes('api')) finalAktiviti = 'demo alat pemadam api';
+          else if (lowerAct.includes('latihan') || lowerAct.includes('kebakaran') || lowerAct.includes('drill')) finalAktiviti = 'latihan kebakaran';
+
+          return {
+            bil: parseInt(row['Bil'] || row['bil'] || row[0] || index + 1),
+            tarikh: tarikh,
+            pasukan: pasukan,
+            agensi: agensi,
+            lokasi: lokasi,
+            aktiviti: finalAktiviti,
+            peserta: peserta
+          };
+        });
+
+      appState.activities.sort((a, b) => {
+        const dateA = formatDotToYmd(a.tarikh);
+        const dateB = formatDotToYmd(b.tarikh);
+        return dateB.localeCompare(dateA);
+      });
+
+      saveToLocalStorage();
+      renderAll();
+    }
+
+    function parseIncomingDate(dateStr) {
+      if (!dateStr) return '';
+      dateStr = dateStr.toString().trim();
+      
+      if (/^\d{2}\.\d{2}\.\d{4}$/.test(dateStr)) return dateStr;
+      
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+        const parts = dateStr.split('/');
+        return `${parts[0].padStart(2, '0')}.${parts[1].padStart(2, '0')}.${parts[2]}`;
+      }
+      
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const parts = dateStr.split('-');
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      }
+      
+      try {
+        const d = new Date(dateStr);
+        if (!isNaN(d.getTime())) {
+          const day = String(d.getDate()).padStart(2, '0');
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const year = d.getFullYear();
+          return `${day}.${month}.${year}`;
+        }
+      } catch(e) {}
+      
+      return dateStr;
+    }
+
+    function formatDotToYmd(dotDate) {
+      if (!dotDate) return '';
+      const parts = dotDate.split('.');
+      if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      return dotDate;
+    }
+
+    function formatYmdToDot(ymdDate) {
+      if (!ymdDate) return '';
+      const parts = ymdDate.split('-');
+      if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      return ymdDate;
+    }
+
+    async function sendPostToAppsScript(action, record) {
+      if (!isConnectedToApi) return true;
+
+      try {
+        const payload = { action: action, data: record };
+        await fetch(googleScriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        console.warn("Gagal menyegerak ke pelayan, disimpan secara tempatan:", err);
+        return false;
+      }
+    }
+
+    function updateSyncStatus(isOk, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const textEl = document.getElementById('sync-status-text');
+      if (textEl) textEl.innerText = text;
+      if (dot) dot.className = isOk ? "w-2.5 h-2.5 bg-green-500 rounded-full" : "w-2.5 h-2.5 bg-yellow-500 rounded-full animate-pulse";
+    }
+
+    function detectLocationType(agencyName) {
+      const name = (agencyName || '').toLowerCase();
+      if (name.includes('tadika') || name.includes('tabika') || name.includes('pasti') || name.includes('kemas') || name.includes('taska') || name.includes('didik')) return 'tadika';
+      if (name.includes('sekolah') || name.includes('sk ') || name.includes('smk ') || name.includes('sjk') || name.includes('kolej') || name.includes('universiti') || name.includes('ipta') || name.includes('ipts')) return 'sekolah';
+      if (name.includes('hospital') || name.includes('klinik') || name.includes('medical') || name.includes('health') || name.includes('pesakit') || name.includes('farmasi')) return 'hospital';
+      if (name.includes('hotel') || name.includes('resort') || name.includes('homestay') || name.includes('inn') || name.includes('motel')) return 'hotel';
+      if (name.includes('memandu') || name.includes('driving') || name.includes('lesen')) return 'sekolah memandu';
+      if (name.includes('balai') || name.includes('bomba') || name.includes('penyelamat')) return 'balai bomba';
+      return 'premis persendrian';
+    }
+
+    function autoDetectLocation(val) {
+      if (!isAutoDetecting) return;
+      const detected = detectLocationType(val);
+      document.getElementById('form-lokasi').value = detected;
+      
+      const badge = document.getElementById('autodetect-badge');
+      if (val.trim().length > 3) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function disableAutoDetectOnManual() {
+      isAutoDetecting = false;
+      document.getElementById('autodetect-badge').classList.add('hidden');
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('bomba_activities_v2', JSON.stringify(appState.activities));
+    }
+
+    function updateStats() {
+      const totalRekod = appState.activities.length;
+      const totalPeserta = appState.activities.reduce((sum, act) => sum + (parseInt(act.peserta) || 0), 0);
+      
+      const actCounts = {};
+      const locCounts = {};
+      appState.activities.forEach(act => {
+        actCounts[act.aktiviti] = (actCounts[act.aktiviti] || 0) + 1;
+        locCounts[act.lokasi] = (locCounts[act.lokasi] || 0) + 1;
+      });
+
+      let topAct = '-'; let maxAct = 0;
+      for (const [key, val] of Object.entries(actCounts)) {
+        if (val > maxAct) { maxAct = val; topAct = getAktivitiLabel(key); }
+      }
+
+      let topLoc = '-'; let maxLoc = 0;
+      for (const [key, val] of Object.entries(locCounts)) {
+        if (val > maxLoc) { maxLoc = val; topLoc = getLokasiLabel(key); }
+      }
+
+      const totalRekodEl = document.getElementById('stat-total-rekod');
+      const totalPesertaEl = document.getElementById('stat-total-peserta');
+      const topAktivitiEl = document.getElementById('stat-top-aktiviti');
+      const topLokasiEl = document.getElementById('stat-top-lokasi');
+
+      if (totalRekodEl) totalRekodEl.innerText = totalRekod;
+      if (totalPesertaEl) totalPesertaEl.innerText = totalPeserta.toLocaleString('ms-MY');
+      if (topAktivitiEl) topAktivitiEl.innerText = topAct;
+      if (topLokasiEl) topLokasiEl.innerText = topLoc;
+    }
+
+    function getFilteredData() {
+      const search = (document.getElementById('filter-search')?.value || '').toLowerCase();
+      const pasukan = document.getElementById('filter-pasukan')?.value || 'semua';
+      const lokasi = document.getElementById('filter-lokasi')?.value || 'semua';
+      const aktiviti = document.getElementById('filter-aktiviti')?.value || 'semua';
+      const bulan = document.getElementById('filter-bulan')?.value || 'semua';
+
+      return appState.activities.filter(item => {
+        const matchesSearch = item.agensi.toLowerCase().includes(search);
+        const matchesPasukan = pasukan === 'semua' || (item.pasukan && item.pasukan.toLowerCase() === pasukan.toLowerCase());
+        const matchesLokasi = lokasi === 'semua' || item.lokasi === lokasi;
+        const matchesAktiviti = aktiviti === 'semua' || item.aktiviti === aktiviti;
+        
+        let matchesBulan = true;
+        if (bulan !== 'semua' && item.tarikh) {
+          const parts = item.tarikh.split('.');
+          matchesBulan = parts[1] === bulan;
+        }
+
+        return matchesSearch && matchesPasukan && matchesLokasi && matchesAktiviti && matchesBulan;
+      });
+    }
+
+    function handleFilter() {
+      appState.pagination.currentPage = 1;
+      renderAll();
+    }
+
+    function getPasukanBadge(val) {
+      const p = (val || 'Alpha').trim();
+      if (p.toLowerCase() === 'alpha') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-bold rounded-full bg-red-100 text-red-700 border border-red-300">Alpha</span>';
+      } else if (p.toLowerCase() === 'bravo') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-bold rounded-full bg-blue-100 text-blue-700 border border-blue-300">Bravo</span>';
+      } else if (p.toLowerCase() === 'charlie') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300">Charlie</span>';
+      }
+      return '<span class="inline-flex items-center px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-700 border border-slate-300">Alpha</span>';
+    }
+
+    function getLokasiBadge(val) {
+      const badges = {
+        'balai bomba': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">🚒 Balai Bomba</span>',
+        'sekolah': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">🏫 Sekolah</span>',
+        'tadika': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-purple-50 text-purple-700 border border-purple-200">🎒 Tadika</span>',
+        'hospital': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🏥 Hospital</span>',
+        'hotel': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">🏨 Hotel</span>',
+        'sekolah memandu': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">🚗 Sekolah Memandu</span>',
+        'premis persendrian': '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">🏠 Premis Persendirian</span>'
+      };
+      return badges[val] || '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">🏠 Premis Persendirian</span>';
+    }
+
+    function getAktivitiBadge(val) {
+      const badges = {
+        'lawatan ke balai': '<span class="inline-block px-2 py-0.5 text-xs font-medium rounded bg-red-50 text-bombaRed border border-red-200">Lawatan ke Balai</span>',
+        'ceramah': '<span class="inline-block px-2 py-0.5 text-xs font-medium rounded bg-amber-50 text-amber-800 border border-amber-200">Ceramah Keselamatan</span>',
+        'demo alat pemadam api': '<span class="inline-block px-2 py-0.5 text-xs font-medium rounded bg-orange-50 text-orange-700 border border-orange-200">Demo Alat Pemadam Api</span>',
+        'latihan kebakaran': '<span class="inline-block px-2 py-0.5 text-xs font-medium rounded bg-sky-50 text-sky-700 border border-sky-200">Latihan Kebakaran</span>'
+      };
+      return badges[val] || val;
+    }
+
+    function getLokasiLabel(val) {
+      const map = {
+        'balai bomba': 'Balai Bomba', 'sekolah': 'Sekolah', 'tadika': 'Tadika',
+        'hospital': 'Hospital', 'hotel': 'Hotel', 'sekolah memandu': 'Sekolah Memandu',
+        'premis persendrian': 'Premis Persendirian'
+      };
+      return map[val] || val;
+    }
+
+    function renderAll() {
+      updateStats();
+      const filtered = getFilteredData();
+      const totalItems = filtered.length;
+      
+      const itemsPerPage = appState.pagination.itemsPerPage;
+      let currentPage = appState.pagination.currentPage;
+      const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+      
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+        appState.pagination.currentPage = currentPage;
+      }
+
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+      const paginatedData = filtered.slice(startIndex, endIndex);
+
+      const tbody = document.getElementById('data-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (paginatedData.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-400 font-medium">
+              <i class="fa-solid fa-database text-3xl mb-3 block"></i>Tiada rekod aktiviti dijumpai.
+            </td>
+          </tr>
+        `;
+      } else {
+        paginatedData.forEach((item, index) => {
+          const globalBil = startIndex + index + 1;
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-50/80 transition-all";
+          tr.innerHTML = `
+            <td class="py-3 px-4 text-center font-bold text-slate-500">${globalBil}</td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${item.tarikh}</td>
+            <td class="py-3 px-4 text-center">${getPasukanBadge(item.pasukan)}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${item.agensi}</div>
+              <div class="mt-1">${getLokasiBadge(item.lokasi)}</div>
+            </td>
+            <td class="py-3 px-4">${getAktivitiBadge(item.aktiviti)}</td>
+            <td class="py-3 px-4 text-center font-bold text-slate-800">${parseInt(item.peserta).toLocaleString('ms-MY')}</td>
+            <td class="py-3 px-4 text-center">
+              <div class="flex justify-center gap-1">
+                <button onclick="openEditModal(${item.bil})" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="Kemaskini">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="deleteActivity(${item.bil})" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-all" title="Padam">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const paginationInfo = document.getElementById('pagination-info');
+      if (paginationInfo) {
+        paginationInfo.innerText = totalItems > 0 
+          ? `Menunjukkan ${startIndex + 1} hingga ${endIndex} daripada ${totalItems} rekod`
+          : `Menunjukkan 0 hingga 0 daripada 0 rekod`;
+      }
+
+      const pagButtons = document.getElementById('pagination-buttons');
+      if (!pagButtons) return;
+      pagButtons.innerHTML = '';
+
+      if (totalPages > 1) {
+        pagButtons.innerHTML += `
+          <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold ${currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        `;
+
+        for (let i = 1; i <= totalPages; i++) {
+          pagButtons.innerHTML += `
+            <button onclick="changePage(${i})" class="px-3 py-1.5 border rounded-lg text-xs font-bold transition-all ${currentPage === i ? 'bg-bombaRed text-white border-bombaRed' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}">
+              ${i}
+            </button>
+          `;
+        }
+
+        pagButtons.innerHTML += `
+          <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold ${currentPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        `;
+      }
+    }
+
+    function changePage(page) {
+      appState.pagination.currentPage = page;
+      renderAll();
+    }
+
+    function toggleModal(show) {
+      const modal = document.getElementById('data-modal');
+      const content = document.getElementById('modal-content');
+      if (show) {
+        modal.classList.remove('hidden');
+        setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+      } else {
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          isAutoDetecting = true;
+          const badge = document.getElementById('autodetect-badge');
+          if (badge) badge.classList.add('hidden');
+        }, 150);
+      }
+    }
+
+    function openAddModal() {
+      appState.modalMode = 'add';
+      appState.editingId = null;
+
+      document.getElementById('modal-title').innerText = 'Daftar Rekod Aktiviti Baru';
+      document.getElementById('modal-submit-btn').innerText = 'Daftar Rekod';
+      
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('form-tarikh').value = today;
+      document.getElementById('form-pasukan').value = 'Alpha';
+      document.getElementById('form-agensi').value = '';
+      document.getElementById('form-lokasi').value = 'sekolah';
+      document.getElementById('form-aktiviti').value = 'ceramah';
+      document.getElementById('form-peserta').value = '';
+      
+      isAutoDetecting = true;
+      toggleModal(true);
+    }
+
+    function openEditModal(bil) {
+      const item = appState.activities.find(x => x.bil === bil);
+      if (!item) return;
+
+      appState.modalMode = 'edit';
+      appState.editingId = bil;
+
+      document.getElementById('modal-title').innerText = 'Kemaskini Rekod Aktiviti';
+      document.getElementById('modal-submit-btn').innerText = 'Simpan Perubahan';
+
+      document.getElementById('form-tarikh').value = formatDotToYmd(item.tarikh);
+      document.getElementById('form-pasukan').value = item.pasukan || 'Alpha';
+      document.getElementById('form-agensi').value = item.agensi;
+      document.getElementById('form-lokasi').value = item.lokasi;
+      document.getElementById('form-aktiviti').value = item.aktiviti;
+      document.getElementById('form-peserta').value = item.peserta;
+
+      isAutoDetecting = false;
+      toggleModal(true);
+    }
+
+    function getAktivitiLabel(val) {
+      const map = {
+        'lawatan ke balai': 'Lawatan ke Balai', 'ceramah': 'Ceramah Keselamatan',
+        'demo alat pemadam api': 'Demo Alat Pemadam Api', 'latihan kebakaran': 'Latihan Kebakaran'
+      };
+      return map[val] || val;
+    }
+
+    // SIMPAN REKOD
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const tarikhInput = document.getElementById('form-tarikh').value;
+      const pasukan = document.getElementById('form-pasukan').value;
+      const agensi = document.getElementById('form-agensi').value.trim();
+      const lokasi = document.getElementById('form-lokasi').value;
+      const aktiviti = document.getElementById('form-aktiviti').value;
+      const peserta = parseInt(document.getElementById('form-peserta').value) || 0;
+
+      const tarikh = formatYmdToDot(tarikhInput);
+      let targetRecord = null;
+
+      if (appState.modalMode === 'add') {
+        const maxBil = appState.activities.reduce((max, x) => x.bil > max ? x.bil : max, 0);
+        targetRecord = {
+          bil: maxBil + 1,
+          tarikh,
+          pasukan,
+          agensi,
+          lokasi,
+          aktiviti,
+          peserta
+        };
+        appState.activities.unshift(targetRecord);
+      } else {
+        const index = appState.activities.findIndex(x => x.bil === appState.editingId);
+        if (index !== -1) {
+          targetRecord = {
+            bil: appState.editingId,
+            tarikh,
+            pasukan,
+            agensi,
+            lokasi,
+            aktiviti,
+            peserta
+          };
+          appState.activities[index] = targetRecord;
+        }
+      }
+
+      saveToLocalStorage();
+      renderAll();
+      toggleModal(false);
+      showNotification('Berjaya', 'Rekod berjaya disimpan.', 'success');
+
+      if (targetRecord) {
+        await sendPostToAppsScript(appState.modalMode, targetRecord);
+      }
+    }
+
+    async function deleteActivity(bil) {
+      if (confirm(`Adakah anda pasti untuk memadam rekod Aktiviti Bil: ${bil}?`)) {
+        appState.activities = appState.activities.filter(x => x.bil !== bil);
+        saveToLocalStorage();
+        renderAll();
+        showNotification('Dipadam', 'Rekod telah dipadam.', 'info');
+        
+        await sendPostToAppsScript('delete', { bil: bil });
+      }
+    }
+
+    function togglePdfModal(show) {
+      const modal = document.getElementById('pdf-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        updatePdfPreview();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function openPdfModal() {
+      togglePdfModal(true);
+    }
+
+    function updatePdfPreview() {
+      const selectedMonth = document.getElementById('pdf-select-month').value;
+      const selectedYear = document.getElementById('pdf-select-year').value;
+      const prepName = document.getElementById('pdf-input-prepared').value;
+      const appName = document.getElementById('pdf-input-approved').value;
+
+      const targetMonthObj = monthsMalay.find(m => m.val === selectedMonth);
+      document.getElementById('pdf-text-bulan-laporan').innerText = `${targetMonthObj.name} ${selectedYear}`;
+      
+      document.getElementById('pdf-text-prepared').innerText = prepName;
+      document.getElementById('pdf-text-approved').innerText = appName;
+
+      const randomNum = Math.floor(Math.random() * 80) + 20;
+      document.getElementById('pdf-text-ruj').innerText = `JBPM/SPG/${selectedYear}/${selectedMonth}/(0${randomNum})`;
+
+      const list = appState.activities.filter(item => {
+        if (!item.tarikh) return false;
+        const parts = item.tarikh.split('.');
+        return parts[2] === selectedYear && parts[1] === selectedMonth;
+      });
+
+      const pdfTbody = document.getElementById('pdf-table-body');
+      pdfTbody.innerHTML = '';
+
+      const maxPdfRows = 14; 
+      let displayList = [...list];
+      let hasTruncation = false;
+      let truncatedPeserta = 0;
+      let truncatedRowsCount = 0;
+
+      if (list.length > maxPdfRows) {
+        hasTruncation = true;
+        displayList = list.slice(0, maxPdfRows - 1);
+        const remaining = list.slice(maxPdfRows - 1);
+        truncatedRowsCount = remaining.length;
+        truncatedPeserta = remaining.reduce((sum, x) => sum + (parseInt(x.peserta) || 0), 0);
+      }
+
+      if (displayList.length === 0) {
+        pdfTbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="border border-black p-4 text-center text-gray-400 italic">Tiada rekod aktiviti dijalankan bagi bulan ini.</td>
+          </tr>
+        `;
+      } else {
+        displayList.forEach((item, index) => {
+          const tr = document.createElement('tr');
+          tr.className = "text-center";
+          tr.innerHTML = `
+            <td class="border border-black p-1.5 text-center font-bold">${index + 1}</td>
+            <td class="border border-black p-1.5 text-center">${item.tarikh}</td>
+            <td class="border border-black p-1.5 text-center font-bold">${item.pasukan || 'Alpha'}</td>
+            <td class="border border-black p-1.5 text-left font-semibold">${item.agensi} (${getLokasiLabel(item.lokasi)})</td>
+            <td class="border border-black p-1.5 text-left">${getAktivitiLabel(item.aktiviti)}</td>
+            <td class="border border-black p-1.5 text-center font-bold">${parseInt(item.peserta).toLocaleString('ms-MY')}</td>
+          `;
+          pdfTbody.appendChild(tr);
+        });
+
+        if (hasTruncation) {
+          const trSum = document.createElement('tr');
+          trSum.className = "text-center bg-gray-50 italic";
+          trSum.innerHTML = `
+            <td class="border border-black p-1.5 text-center font-bold">-</td>
+            <td class="border border-black p-1.5 text-center">-</td>
+            <td class="border border-black p-1.5 text-center">-</td>
+            <td class="border border-black p-1.5 text-left font-bold" colspan="2">... dan ${truncatedRowsCount} aktiviti lain (Sila rujuk pangkalan data digital)</td>
+            <td class="border border-black p-1.5 text-center font-bold">${truncatedPeserta.toLocaleString('ms-MY')}</td>
+          `;
+          pdfTbody.appendChild(trSum);
+        }
+      }
+
+      document.getElementById('pdf-text-total-aktiviti').innerText = list.length;
+      document.getElementById('pdf-text-total-peserta').innerText = list.reduce((sum, x) => sum + (parseInt(x.peserta) || 0), 0).toLocaleString('ms-MY');
+    }
+
+    // CETAKAN SEBENAR PDF (A4 STABIL)
+    function downloadPDF() {
+      const selectedMonth = document.getElementById('pdf-select-month').value;
+      const selectedYear = document.getElementById('pdf-select-year').value;
+      const targetMonthObj = monthsMalay.find(m => m.val === selectedMonth);
+      
+      const previewBox = document.getElementById('pdf-preview-box');
+
+      const options = {
+        margin: [0, 0, 0, 0],
+        filename: `Laporan_Aktiviti_Bomba_${targetMonthObj.name}_${selectedYear}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+          scale: 2, 
+          useCORS: true,
+          allowTaint: true,
+          letterRendering: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          onclone: (clonedDoc) => {
+            const clonedBox = clonedDoc.getElementById('pdf-preview-box');
+            if (clonedBox) {
+              clonedBox.style.boxShadow = 'none';
+              clonedBox.style.padding = '15mm';
+              clonedBox.style.width = '210mm';
+              clonedBox.style.height = '297mm';
+              clonedBox.style.margin = '0 auto';
+              clonedBox.style.transform = 'none';
+            }
+          }
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      showNotification('Jana PDF', 'Menyusun laporan PDF...', 'info');
+
+      html2pdf().from(previewBox).set(options).save()
+        .then(() => {
+          showNotification('Berjaya', 'Laporan PDF berjaya dimuat turun!', 'success');
+        })
+        .catch(err => {
+          console.error(err);
+          showNotification('Ralat', 'Proses jana PDF gagal.', 'error');
+        });
+    }
+
+    function showNotification(title, message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const iconWrapper = document.getElementById('toast-icon-wrapper');
+      const titleEl = document.getElementById('toast-title');
+      const msgEl = document.getElementById('toast-message');
+
+      if (!toast) return;
+
+      titleEl.innerText = title;
+      msgEl.innerText = message;
+
+      if (type === 'success') {
+        iconWrapper.className = "inline-flex items-center justify-center flex-shrink-0 w-8 h-8 text-green-600 bg-green-100 rounded-lg";
+        icon.className = "fa-solid fa-circle-check text-md";
+      } else if (type === 'error') {
+        iconWrapper.className = "inline-flex items-center justify-center flex-shrink-0 w-8 h-8 text-red-600 bg-red-100 rounded-lg";
+        icon.className = "fa-solid fa-circle-xmark text-md";
+      } else {
+        iconWrapper.className = "inline-flex items-center justify-center flex-shrink-0 w-8 h-8 text-blue-600 bg-blue-100 rounded-lg";
+        icon.className = "fa-solid fa-circle-info text-md";
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 4000);
+    }
+  </script>
+</body>
 </html>
